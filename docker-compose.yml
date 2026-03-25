@@ -1,0 +1,87 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: ever-pricing-db
+    restart: always
+    environment:
+      POSTGRES_USER: ever
+      POSTGRES_PASSWORD: ever@2026
+      POSTGRES_DB: ever_pricing
+    ports:
+      - "5433:5432"
+    volumes:
+      - ever_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ever"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build: ./backend
+    container_name: ever-pricing-backend
+    restart: always
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: development # Mude para development para ativar o modo dev
+      DATABASE_HOST: postgres
+      DATABASE_PORT: 5432
+      DATABASE_USERNAME: ever
+      DATABASE_PASSWORD: ever@2026
+      DATABASE_NAME: ever_pricing
+    volumes:
+      - ./backend:/app # Monta o diretório local 'backend' no '/app' do container
+      - /app/node_modules # Impede que o node_modules local sobrescreva o do container
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: npm run start:dev # Mude para o comando de desenvolvimento com watch
+    #command: sh -c "npm run build && npm run start:prod"
+    healthcheck: # Adicione este bloco de healthcheck para o backend
+      test: ["CMD-SHELL", "curl -f http://localhost:3000/ || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s # Dá um tempo extra para a aplicação NestJS iniciar antes de começar a testar
+
+  bff:
+    build: ./bff
+    container_name: ever-pricing-bff
+    restart: always
+    ports:
+      - "4000:4000"
+    environment:
+      NODE_ENV: development # Mude para development
+      #NODE_ENV: production
+      BACKEND_HOST: backend # HOST do backend para o BFF
+      BACKEND_PORT: 3000
+    depends_on:
+      backend:
+        condition: service_healthy
+    command: npm run start:dev # Mude para o comando de desenvolvimento com watch
+    #command: sh -c "npm run build && npm run start:prod"
+  
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.dev
+    environment:
+      - HOST=0.0.0.0
+      - CHOKIDAR_USEPOLLING=true
+      - VITE_BFF_API_URL=http://bff:4000
+    container_name: ever-pricing-frontend
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    depends_on:
+      - bff
+    #command: npm run dev
+
+volumes:
+  ever_postgres_data:
+

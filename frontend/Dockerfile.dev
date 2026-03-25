@@ -1,0 +1,21 @@
+# Dockerfile para ambiente de DESENVOLVIMENTO do frontend
+FROM node:18-alpine
+
+WORKDIR /app
+
+# Copiar package.json e package-lock.json para instalar dependências
+# Isso é feito separadamente para aproveitar o cache do Docker
+COPY package.json package-lock.json ./
+
+# Instalar dependências
+RUN npm install
+
+# O restante do código fonte será montado via volume no docker-compose.yml
+# Não precisamos copiar o código aqui para o hot-reload funcionar
+# Nem precisamos rodar 'npm run build' ou configurar Nginx para desenvolvimento
+
+# Expor a porta que o Vite usa em desenvolvimento
+EXPOSE 5173
+
+# Comando para iniciar o servidor de desenvolvimento do Vite
+CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0", "--port", "5173"]
