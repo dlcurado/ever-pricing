@@ -1,6 +1,12 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
-import type { Proposal } from '../types/proposal';
+import type { 
+  Proposal, 
+  ProposalCalculationFullResult,
+  ProposalCalculationResult,
+ } from '../types/proposal';
 import type { Client } from '../types/client';
+import type { LaborChargeProvision } from '../types/LaborChargeProvision'; 
+import type { RegionalLaborBenefit } from '../types/RegionalLaborBenefit';
 
 // const VITE_BFF_API_URL = import.meta.env.VITE_BFF_API_URL || 'http://localhost:4000';
 
@@ -19,7 +25,7 @@ export const proposalsApi = createApi({
     //},
   //}),
   baseQuery: fetchBaseQuery({  baseUrl: '/' }),
-  tagTypes: ['Proposal', 'Client'],
+  tagTypes: ['Proposal', 'Client', 'LaborCharge', 'RegionalBenefit'],
   endpoints: (builder) => ({
     // GET: Listar todas as propostas
     getProposals: builder.query<Proposal[], void>({
@@ -113,6 +119,22 @@ export const proposalsApi = createApi({
       providesTags: (result, error, id) => [{ type: 'Proposal' as const, id }],
     }),
 
+    getProposalCalculationFull: builder.query<ProposalCalculationFullResult, string>({
+      query: (id) => `/bff/proposals/${id}/calculate-full`,
+      providesTags: (result, error, id) => [{ type: 'Proposal' as const, id }],
+    }),
+
+    getLaborChargeProvisions: builder.query<LaborChargeProvision[], { empresa: string; tipoContrato: string }>({
+      query: ({ empresa, tipoContrato }) => 
+        `/bff/labor-charge-provisions/by-empresa-tipo-contrato?empresa=${encodeURIComponent(empresa)}&tipoContrato=${encodeURIComponent(tipoContrato)}`,
+      providesTags: [{ type: 'LaborCharge' as const, id: 'LIST' }],
+    }),
+
+    getRegionalLaborBenefits: builder.query<RegionalLaborBenefit[], void>({
+      query: () => '/bff/regional-labor-benefits',
+      providesTags: [{ type: 'RegionalBenefit' as const, id: 'LIST' }],
+    }),
+
     createClient: builder.mutation<Client, Omit<Client, 'id' | 'createdAt' | 'updatedAt'>>({
       query: (newClient) => ({
         url: '/bff/clients',
@@ -158,6 +180,9 @@ export const {
   useGetProposalsQuery,
   useGetProposalByIdQuery,
   useGetProposalCalculationsQuery,
+  useGetProposalCalculationFullQuery,
+  useGetLaborChargeProvisionsQuery,
+  useGetRegionalLaborBenefitsQuery,
   useCreateProposalMutation,
   useUpdateProposalMutation,
   useUpdateProposalStatusMutation,

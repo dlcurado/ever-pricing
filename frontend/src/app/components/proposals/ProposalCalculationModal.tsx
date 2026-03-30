@@ -14,8 +14,8 @@ import {
   Divider,
 } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
-import { useGetProposalCalculationsQuery } from '../../store/api';
-import type { ProposalCalculationResult } from '../../types/proposal';
+import { useGetProposalCalculationFullQuery } from '../../store/api';
+import type { ProposalCalculationFullResult } from '../../types/proposal';
 
 interface ProposalCalculationModalProps {
   proposalId: string | null;
@@ -28,16 +28,16 @@ export default function ProposalCalculationModal({
   onClose,
   open,
 }: ProposalCalculationModalProps) {
-  const { data, isLoading, isError, error } = useGetProposalCalculationsQuery(
+  const { data, isLoading, isError, error } = useGetProposalCalculationFullQuery(
     proposalId ?? '',
     { skip: !proposalId || !open },
   );
 
   const renderCostItems = () => {
-    if (!data) return null;
+    if (!data?.calculation) return null;
     return (
       <Box mt={1}>
-        {data.costItemsSummary.map((item, idx) => (
+        {data.calculation.costItemsSummary.map((item, idx) => (
           <Paper key={`${item.descricao}-${idx}`} variant="outlined" sx={{ p: 1, mb: 1 }}>
             <Grid container spacing={1}>
               <Grid item xs={6}><Typography variant="body2" fontWeight={600}>{item.descricao}</Typography></Grid>
@@ -78,28 +78,44 @@ export default function ProposalCalculationModal({
         {data && (
           <Box>
             <Typography variant="h6" gutterBottom>
-              Proposta {data.proposalId} ({data.empresa})
+              Proposta {data.proposal?.id ?? data.proposalId} ({data.proposal?.empresa ?? data.empresa})
             </Typography>
 
             <Grid container spacing={2} mb={2}>
-              <Grid item xs={6}><Typography variant="body2">Duração (meses): {data.tempoContratoMeses}</Typography></Grid>
-              <Grid item xs={6}><Typography variant="body2">Tipo Contrato: {data.tipoContrato}</Typography></Grid>
+              <Grid item xs={6}><Typography variant="body2">Duração (meses): {data.proposal?.tempoContratoMeses}</Typography></Grid>
+              <Grid item xs={6}><Typography variant="body2">Tipo Contrato: {data.proposal?.tipoContrato}</Typography></Grid>
             </Grid>
 
             <Paper variant="outlined" sx={{ p: 2, mb: 2 }}>
               <Typography variant="subtitle1" fontWeight={600}>Parâmetros</Typography>
-              <Typography variant="body2">Fee: {data.parameters.fee}%</Typography>
-              <Typography variant="body2">Reserva Trabalhista: {data.parameters.reservaTrabalhista}%</Typography>
-              <Typography variant="body2">ISS: {data.parameters.iss}%</Typography>
-              <Typography variant="body2">DDL dias: {data.parameters.ddlDias}</Typography>
-              <Typography variant="body2">Taxa financeira mensal: {data.parameters.taxaFinanceiraMensal}%</Typography>
-              <Typography variant="body2">Versão: {data.parameters.versao}</Typography>
+              {(() => {
+                const parametersArray = data.parameters
+                  ? Array.isArray(data.parameters)
+                    ? data.parameters
+                    : [data.parameters]
+                  : [];
+
+                if (parametersArray.length === 0) {
+                  return <Typography variant="body2" color="text.secondary">Nenhum parâmetro ativo disponível.</Typography>;
+                }
+
+                return parametersArray.map((param, idx) => (
+                  <Box key={idx} mb={1}>
+                    <Typography variant="body2">Fee: {param.fee}%</Typography>
+                    <Typography variant="body2">Reserva Trabalhista: {param.reservaTrabalhista}%</Typography>
+                    <Typography variant="body2">ISS: {param.iss}%</Typography>
+                    <Typography variant="body2">DDL dias: {param.ddlDias}</Typography>
+                    <Typography variant="body2">Taxa financeira mensal: {param.taxaFinanceiraMensal}%</Typography>
+                    <Typography variant="body2">Versão: {param.versao}</Typography>
+                  </Box>
+                ));
+              })()}
             </Paper>
 
             <Paper variant="outlined" sx={{ p: 2, mb: 2 }}>
               <Typography variant="subtitle1" fontWeight={600}>Resumo Mão de Obra</Typography>
-              <Typography variant="body2">Total custo mão de obra: R$ {data.laborSummary.totalCustoMaoObra.toFixed(2)}</Typography>
-              <Typography variant="body2">Alocações mensais: {data.laborSummary.monthlyAllocsCount}</Typography>
+              <Typography variant="body2">Total custo mão de obra: R$ {data.calculation.laborSummary.totalCustoMaoObra.toFixed(2)}</Typography>
+              <Typography variant="body2">Alocações mensais: {data.calculation.laborSummary.monthlyAllocsCount}</Typography>
             </Paper>
 
             <Paper variant="outlined" sx={{ p: 2, mb: 2 }}>
@@ -110,12 +126,12 @@ export default function ProposalCalculationModal({
             <Paper variant="outlined" sx={{ p: 2, mb: 2 }}>
               <Typography variant="subtitle1" fontWeight={600}>Detalhes do Cálculo</Typography>
               <Divider sx={{ mb: 1 }} />
-              <Typography variant="body2">Custo Real Total: R$ {data.calculoDetalhes.totalCustoRealItens.toFixed(2)}</Typography>
-              <Typography variant="body2">Custo com Reserva: R$ {data.calculoDetalhes.custoComReserva.toFixed(2)}</Typography>
-              <Typography variant="body2">Valor Base Proposta: R$ {data.calculoDetalhes.valorBaseProposta.toFixed(2)}</Typography>
-              <Typography variant="body2">Valor com ISS: R$ {data.calculoDetalhes.valorComISS.toFixed(2)}</Typography>
-              <Typography variant="body2">Ajuste Financeiro: R$ {data.calculoDetalhes.ajusteFinanceiro.toFixed(2)}</Typography>
-              <Typography variant="body2" fontWeight={700}>Valor Final: R$ {data.calculoDetalhes.valorFinalProposta.toFixed(2)}</Typography>
+              <Typography variant="body2">Custo Real Total: R$ {data.calculation.calculoDetalhes.totalCustoRealItens.toFixed(2)}</Typography>
+              <Typography variant="body2">Custo com Reserva: R$ {data.calculation.calculoDetalhes.custoComReserva.toFixed(2)}</Typography>
+              <Typography variant="body2">Valor Base Proposta: R$ {data.calculation.calculoDetalhes.valorBaseProposta.toFixed(2)}</Typography>
+              <Typography variant="body2">Valor com ISS: R$ {data.calculation.calculoDetalhes.valorComISS.toFixed(2)}</Typography>
+              <Typography variant="body2">Ajuste Financeiro: R$ {data.calculation.calculoDetalhes.ajusteFinanceiro.toFixed(2)}</Typography>
+              <Typography variant="body2" fontWeight={700}>Valor Final: R$ {data.calculation.calculoDetalhes.valorFinalProposta.toFixed(2)}</Typography>
             </Paper>
           </Box>
         )}

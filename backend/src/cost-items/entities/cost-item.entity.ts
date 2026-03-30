@@ -30,11 +30,16 @@ export class CostItem {
   @Column({ type: 'decimal', precision: 10, scale: 2, nullable: true })
   custoReal: number;
 
-  @Column({ type: 'decimal', precision: 10, scale: 2, nullable: true })
-  quantidade: number;
+  //@Column({ type: 'decimal', precision: 10, scale: 2, nullable: true })
+  //quantidade: number;
 
-  @Column({ nullable: true })
-  unidade: string;
+  //@Column({ nullable: true })
+  //unidade: string;
+
+  //@IsEnum(TipoValorEnum)
+  //@IsOptional()
+  @Column()
+  tipoValor?: 'PERCENTUAL' | 'FIXO';
 
   @CreateDateColumn()
   createdAt: Date;

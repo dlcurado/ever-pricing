@@ -14,7 +14,6 @@ import { ProposalFilters } from '../components/ProposalFilters';
 import { BulkActions } from '../components/BulkActions';
 import { ProposalDataGrid } from '../components/ProposalDataGrid';
 import { SummaryStats } from '../components/SummaryStats';
-import ProposalCalculationModal from '../components/proposals/ProposalCalculationModal';
 import {
   useGetProposalsQuery,
   useExportProposalsMutation,
@@ -36,8 +35,6 @@ export default function ProposalsListPage() {
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [filters, setFilters] = useState<any>({});
-  const [selectedProposalId, setSelectedProposalId] = useState<string | null>(null);
-  const [isCalculationsOpen, setIsCalculationsOpen] = useState(false);
 
   // Filtrar propostas
   const filteredProposals = useMemo(() => {
@@ -88,13 +85,7 @@ export default function ProposalsListPage() {
   }, [filteredProposals]);
 
   const handleRowClick = (proposalId: string) => {
-    setSelectedProposalId(proposalId);
-    setIsCalculationsOpen(true);
-  };
-
-  const handleCalcModalClose = () => {
-    setIsCalculationsOpen(false);
-    setSelectedProposalId(null);
+    navigate(`/proposals/${proposalId}/calculation`);
   };
 
   // Handlers de ações em massa
@@ -229,16 +220,11 @@ export default function ProposalsListPage() {
       <Paper elevation={1}>
         <ProposalDataGrid
           proposals={filteredProposals}
+          selectionModel={selectedIds}
           onSelectionChange={setSelectedIds}
           onRowClick={handleRowClick}
         />
       </Paper>
-
-      <ProposalCalculationModal
-        proposalId={selectedProposalId}
-        open={isCalculationsOpen}
-        onClose={handleCalcModalClose}
-      />
     </Box>
   );
 }

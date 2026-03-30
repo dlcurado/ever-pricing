@@ -1,34 +1,42 @@
-import {
-  IsString,
-  IsNumber,
-  IsUUID,
-  IsNotEmpty,
-  IsOptional,
-  Min,
-} from 'class-validator';
+import { IsUUID, IsNotEmpty, Min, Max, IsNumber } from 'class-validator';
+import { Type } from 'class-transformer';
 
 export class CreateParametersDto {
   @IsUUID()
   @IsNotEmpty()
   proposalId: string;
-  
-  @IsNumber()
+
+  @Type(() => Number)
+  @IsNumber({ maxDecimalPlaces: 4 })
   @IsNotEmpty()
+  @Min(0)
+  @Max(1)
   fee: number;
 
-  @IsNumber()
+  @Type(() => Number)
+  @IsNumber({ maxDecimalPlaces: 4 })
   @IsNotEmpty()
+  @Min(0)
+  @Max(1)
   reservaTrabalhista: number;
 
-  @IsNumber()
+  @Type(() => Number)
+  @IsNumber({ maxDecimalPlaces: 4 })
   @IsNotEmpty()
+  @Min(0)
+  @Max(1)
   iss: number;
 
-  @IsNumber()
+  @Type(() => Number)
+  @IsNumber({ allowInfinity: false, allowNaN: false })
   @IsNotEmpty()
+  @Min(0)
   ddlDias: number;
 
-  @IsNumber()
+  @Type(() => Number)
+  @IsNumber({ maxDecimalPlaces: 4 })
   @IsNotEmpty()
+  @Min(0)
+  @Max(1)
   taxaFinanceiraMensal: number;
 }

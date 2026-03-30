@@ -31,6 +31,11 @@ export class ProposalsController {
     return this.proposalsService.calculate(id);
   }
 
+  @Get(':id/calculate-full')
+  calculateFull(@Param('id') id: string) {
+    return this.proposalsService.calculateFull(id);
+  }
+
   @Put(':id')
   update(@Param('id') id: string, @Body() body: any) {
     return this.proposalsService.update(id, body);

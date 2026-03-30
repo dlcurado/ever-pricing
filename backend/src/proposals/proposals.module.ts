@@ -6,7 +6,8 @@ import { Proposal } from './entities/proposal.entity';
 import { ParametersModule } from '../parameters/parameters.module';
 import { CostItemsModule } from '../cost-items/cost-items.module';
 import { ProposalCalculatorService } from './proposal-calculator.service';
-import { LaborParametersModule } from '../labor-parameters/labor-parameters.module';
+import { LaborChargeProvisionModule } from '../labor-charge-provision/labor-charge-provision.module';
+import { RegionalLaborBenefitModule } from '../regional-labor-benefit/regional-labor-benefit.module';
 import { MonthlyLaborAllocationsModule } from '../monthly-labor-allocations/monthly-labor-allocations.module';
 
 @Module({
@@ -14,7 +15,8 @@ import { MonthlyLaborAllocationsModule } from '../monthly-labor-allocations/mont
     TypeOrmModule.forFeature([Proposal]),
     ParametersModule,
     CostItemsModule,
-    LaborParametersModule,
+    LaborChargeProvisionModule,
+    RegionalLaborBenefitModule,
     MonthlyLaborAllocationsModule,
   ],
   controllers: [ProposalsController],

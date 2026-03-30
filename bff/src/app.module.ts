@@ -6,6 +6,8 @@ import { CostItemsModule } from './cost-items/cost-items.module';
 import { LaborParametersModule } from './labor-parameters/labor-parameters.module';
 import { MonthlyLaborAllocationsModule } from './monthly-labor-allocations/monthly-labor-allocations.module';
 import { ParametersModule } from './parameters/parameters.module';
+import { LaborChargeProvisionsModule } from './labor-charge-provisions/labor-charge-provisions.module';
+import { RegionalLaborBenefitsModule } from './regional-labor-benefits/regional-labor-benefits.module';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 
@@ -19,7 +21,9 @@ import { AppService } from './app.service';
     CostItemsModule,
     LaborParametersModule,
     MonthlyLaborAllocationsModule,
-    ParametersModule,    
+    ParametersModule,
+    LaborChargeProvisionsModule,
+    RegionalLaborBenefitsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

@@ -73,6 +73,28 @@ export class ProposalsService {
     }
   }
 
+  async calculateFull(id: string) {
+    try {
+      const [proposalRes, paramsRes, allocationsRes, costItemsRes, calcRes] = await Promise.all([
+        lastValueFrom(this.httpService.get(`${this.backendUrl}/proposals/${id}`).pipe()),
+        lastValueFrom(this.httpService.get(`${this.backendUrl}/parameters/proposal/${id}/active`).pipe()),
+        lastValueFrom(this.httpService.get(`${this.backendUrl}/monthly-labor-allocations/proposal/${id}`).pipe()),
+        lastValueFrom(this.httpService.get(`${this.backendUrl}/cost-items/proposal/${id}`).pipe()),
+        lastValueFrom(this.httpService.get(`${this.backendUrl}/proposals/${id}/calculate`).pipe()),
+      ]);
+
+      return {
+        proposal: (proposalRes as any).data,
+        parameters: (paramsRes as any).data,
+        monthlyLaborAllocations: (allocationsRes as any).data,
+        costItems: (costItemsRes as any).data,
+        calculation: (calcRes as any).data,
+      };
+    } catch (error) {
+      throw new HttpException('Failed to fetch consolidated proposal data', HttpStatus.BAD_GATEWAY);
+    }
+  }
+
   async update(id: string, body: any) {
     try {
       const response = await lastValueFrom(

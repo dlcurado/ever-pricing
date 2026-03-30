@@ -7,8 +7,10 @@ import { ClientsModule } from './clients/clients.module';
 import { ProposalsModule } from './proposals/proposals.module';
 import { ParametersModule } from './parameters/parameters.module';
 import { CostItemsModule } from './cost-items/cost-items.module';
-import { LaborParametersModule } from './labor-parameters/labor-parameters.module';
 import { MonthlyLaborAllocationsModule } from './monthly-labor-allocations/monthly-labor-allocations.module';
+import { LaborChargeProvisionModule } from './labor-charge-provision/labor-charge-provision.module';
+import { RegionalLaborBenefitModule } from './regional-labor-benefit/regional-labor-benefit.module';
+import { SeedsModule } from './seeds/seeds.module';
 
 @Module({
   imports: [
@@ -34,8 +36,10 @@ import { MonthlyLaborAllocationsModule } from './monthly-labor-allocations/month
     ProposalsModule,
     ParametersModule,
     CostItemsModule,
-    LaborParametersModule,
     MonthlyLaborAllocationsModule,
+    LaborChargeProvisionModule,
+    RegionalLaborBenefitModule,
+    SeedsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

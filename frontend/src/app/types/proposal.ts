@@ -1,3 +1,6 @@
+import type { CostItem } from "./CostItem";
+import type { MonthlyLaborAllocation } from "./MonthlyLaborAllocation";
+
 export type ProposalStatus =
   | 'draft'
   | 'in_approval'
@@ -11,15 +14,6 @@ export type ProposalType = 'BID' | 'direct';
 
 export type ContractType = 'SMP' | 'TEMP' | 'OUTROS';
 
-// Definindo a interface para o objeto Client
-export interface Client {
-  id: string;
-  razaoSocial: string;
-  cnpj: string;
-  executivoComercial: string;
-  createdAt: string;
-  updatedAt: string;
-}
 
 export interface ProposalSlim {
   empresa: string;
@@ -36,48 +30,20 @@ export interface ProposalSlim {
   updatedAt: string;
 }
 
-export interface ProposalCalculationParameters {
-  fee: number;
-  reservaTrabalhista: number;
-  iss: number;
-  ddlDias: number;
-  taxaFinanceiraMensal: number;
-  versao?: string | number | null;
+export interface Proposal extends ProposalSlim {
+  nome?: string;
+  codigo?: string;
+  client: Client;
+  /* outros campos adicionais podem ser adicionados conforme necessário */
 }
 
-export interface ProposalCalculationLaborSummary {
-  totalCustoMaoObra: number;
-  monthlyAllocsCount: number;
+export interface ProposalCalculationFullResult {
+  proposal: Proposal;
+  parameters: ProposalCalculationParameters | ProposalCalculationParameters[];
+  monthlyLaborAllocations: MonthlyLaborAllocation[];
+  costItems: CostItem[];
+  calculation: ProposalCalculationResult;
 }
-
-export interface ProposalCalculationCostItem {
-  descricao: string;
-  quantidade: number;
-  custoReal: number;
-  subtotalCusto: number;
-}
-
-export interface ProposalCalculationDetails {
-  totalCustoMaoObra: number;
-  totalCustoRealItens: number;
-  custoComReserva: number;
-  valorBaseProposta: number;
-  valorComISS: number;
-  ajusteFinanceiro: number;
-  valorFinalProposta: number;
-}
-
-export interface ProposalCalculationResult {
-  proposalId: string;
-  tempoContratoMeses: number;
-  empresa?: string;
-  tipoContrato?: string;
-  parameters: ProposalCalculationParameters;
-  laborSummary: ProposalCalculationLaborSummary;
-  costItemsSummary: ProposalCalculationCostItem[];
-  calculoDetalhes: ProposalCalculationDetails;
-}
-
 
 export interface ProposalCalculationParameters {
   fee: number;

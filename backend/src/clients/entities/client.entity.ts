@@ -4,7 +4,6 @@ import {
   Column,
   CreateDateColumn,
   UpdateDateColumn,
-  OneToMany,
 } from 'typeorm';
 
 @Entity('clients')
@@ -23,7 +22,7 @@ export class Client {
 
   @Column({ nullable: true })
   email?: string;
-  
+
   @Column({ nullable: true })
   telefone?: string;
 

@@ -1,8 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { DeleteResult, Repository } from 'typeorm';
 import { Proposal } from './entities/proposal.entity';
 import { CreateProposalDto } from './dto/create-proposal.dto';
+import { UpdateProposalDto } from './dto/update-proposal.dto';
 
 @Injectable()
 export class ProposalsService {
@@ -35,5 +36,14 @@ export class ProposalsService {
       where: { id },
       relations: ['client'],
     });
+  }
+
+  async update(id: string, dto: UpdateProposalDto): Promise<Proposal> {
+    await this.proposalRepository.update(id, dto);
+    return this.proposalRepository.findOneOrFail({ where: { id } });
+  }
+
+  async delete(id: string): Promise<DeleteResult> {
+    return this.proposalRepository.delete(id);
   }
 }

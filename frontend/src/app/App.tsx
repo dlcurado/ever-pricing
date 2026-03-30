@@ -6,6 +6,7 @@ import ProposalsListPage from './pages/ProposalsListPage';
 import ProposalDetailsPage from './pages/ProposalDetailsPage';
 import ProposalCreatePage from './pages/ProposalCreatePage';
 import ClientsPage from './pages/ClientsPage';
+import ProposalCalculationPage from './pages/ProposalCalculationPage';
 
 function App() {
   return (
@@ -15,8 +16,11 @@ function App() {
           <Route path="/" element={<ProposalsListPage />} />
           <Route path="/propostas/:id" element={<ProposalDetailsPage />} />
           <Route path="/propostas/novo" element={<ProposalCreatePage />} />
+          <Route path="/proposals/:proposalId/calculation" element={<ProposalCalculationPage />} />
+          
           <Route path="/clientes" element={<ClientsPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
+          
         </Routes>
       </Layout>
     </ThemeProvider>

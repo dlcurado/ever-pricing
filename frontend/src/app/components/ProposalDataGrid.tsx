@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import {
   DataGrid,
   GridToolbar,
@@ -8,7 +7,6 @@ import type { GridColDef, GridRenderCellParams, GridRowParams } from '@mui/x-dat
 import {
   Box,
   Chip,
-  Tooltip,
   Typography,
 } from '@mui/material';
 import type { ProposalStatus } from '../types/proposal';
@@ -34,6 +32,7 @@ interface ProposalDataGridProps {
   proposals: ProposalSlim[];
   onRowClick?: (proposalId: string) => void;
   onSelectionChange?: (ids: string[]) => void;
+  selectionModel?: string[];
 }
 
 const statusConfig: Record<string, { label: string; color: 'default' | 'warning' | 'success' | 'info' | 'error' }> = {
@@ -50,6 +49,7 @@ export function ProposalDataGrid({
   proposals,
   onRowClick,
   onSelectionChange,
+  selectionModel = [],
 }: ProposalDataGridProps) {
   const apiRef = useGridApiRef();
 
@@ -131,7 +131,7 @@ export function ProposalDataGrid({
     },
     {
       field: 'client.executivoComercial',
-      headerName: 'Cliente',
+      headerName: 'Executivo Comercial',
       width: 200,
       valueGetter: (value, row) => (row as ProposalSlim).client.executivoComercial,
       renderCell: ({ value }: GridRenderCellParams) => (
@@ -189,7 +189,14 @@ export function ProposalDataGrid({
         rows={proposals}
         columns={columns}
         getRowId={(row) => row.id}
+        checkboxSelection
         disableRowSelectionOnClick
+        selectionModel={selectionModel}
+        onSelectionModelChange={(newSelectionModel) => {
+          if (onSelectionChange) {
+            onSelectionChange(newSelectionModel as string[]);
+          }
+        }}
         slots={{ toolbar: GridToolbar }}
         slotProps={{
           toolbar: {
@@ -197,7 +204,7 @@ export function ProposalDataGrid({
             printOptions: { disableToolbarButton: true },
             csvOptions: { disableToolbarButton: true },
           },
-        }}
+        }} 
         initialState={{
           pagination: {
             paginationModel: {
@@ -209,11 +216,6 @@ export function ProposalDataGrid({
         onRowClick={(params: GridRowParams) => {
           if (params.id && onRowClick) {
             onRowClick(params.id.toString());
-          }
-        }}
-        onSelectionModelChange={(newSelection) => {
-          if (onSelectionChange) {
-            onSelectionChange(newSelection as string[]);
           }
         }}
         sx={{

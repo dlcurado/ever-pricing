@@ -1,22 +1,21 @@
-# TODO: Implement SPA Routing + Pages (Proposals Details, Clients CRUD)
+# Proposal Calculation UI Implementation
 
-## Plan Breakdown & Progress
+Current Step: 1/8
 
-### 1. [x] Created TODO.md
-### 2. [x] Installed react-router-dom @types/react-router-dom
-### 1. [x] Installed React Router
-### 2. [x] main.tsx BrowserRouter
-### 3. [x] Full RTK api.ts clients + getProposalById
-### 4. [x] types/client.ts + ProposalSlim exported
-### 5. [x] App.tsx router shell
-### 6. [x] ProposalsListPage extracted + Nova button nav
-### 7. [x] ProposalDetailsPage + ProposalCreatePage
-### 8. Update ProposalDataGrid ID to clickable nav
-### 9. ClientsPage + clients components
-### 10. Fix TS errors in DetailsPage (Grid item)
-### 11. Test dev server
-### 9. Update ProposalDataGrid.tsx: Make ID column Link to /propostas/:id
-### 10. Create pages/ProposalDetailsPage.tsx, ProposalCreatePage.tsx, ClientsPage.tsx
-### 11. Create components/clients/: ClientsDataGrid.tsx, ClientFormDialog.tsx
-### 12. Test: cd frontend && npm run dev; verify routes/home/clients CRUD
-### 13. Complete
+## Plan Steps
+
+### 1. [x] Project docs review + TODO.md created
+### 2. [ ] Add RTK queries for labor charges & regional benefits
+### 3. [ ] Update ProposalCalculationPage.tsx
+### 4. [ ] Create ProposalHeader.tsx
+### 5. [ ] Create MonthSelector.tsx
+### 6. [ ] Create ProposalCalculationTable.tsx (Table, sticky, service)
+### 7. [ ] Create ProposalPLSummary.tsx
+### 8. [ ] Test & complete
+
+Business Logic:
+- Table cell: sum(LaborChargeProvision * baseSalary) + RegionalLaborBenefit + CostItem * headcount
+- Carry-forward headcount via service.getHeadcountByMonth
+
+Dependencies: MUI, RTK Query, proposalCalculatorService.ts
+

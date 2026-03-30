@@ -1,5 +1,3 @@
-import type { ProposalStatus } from './proposal';
-
 export interface Client {
   id: string;
   razaoSocial: string;
