@@ -62,10 +62,10 @@ export class ProposalCalculatorService {
    */
   static calculateLaborChargeCost(
     baseSalary: number,
-    chargePercentage: number,
-    headcount: number,
+    chargePercentage: number
   ): number {
-    return Math.round((baseSalary * chargePercentage) / 100) * headcount;
+    //console.log(`Calculating labor charge cost with baseSalary ${baseSalary}, chargePercentage ${chargePercentage}, headcount ${headcount}`);
+    return Math.fround(baseSalary * chargePercentage, 2);
   }
 
   /**
@@ -75,14 +75,14 @@ export class ProposalCalculatorService {
    */
   static calculateRegionalBenefitCost(
     benefit: RegionalLaborBenefit,
-    baseSalary: number,
-    headcount: number,
+    baseSalary: number
   ): number {
+    //console.log(`Calculating regional benefit cost for benefit ${benefit.nomeBeneficio} with baseSalary ${baseSalary}, headcount ${headcount}`);
     if (benefit.tipoValor === 'FIXO') {
-      return benefit.valor * headcount;
+      return benefit.valor;
     }
     // PERCENTUAL
-    return Math.round((baseSalary * benefit.valor) / 100) * headcount;
+    return Math.fround(baseSalary * benefit.valor, 2);
   }
 
   /**
@@ -91,6 +91,7 @@ export class ProposalCalculatorService {
    */
   static calculateCostItemTotal(costItem: CostItem, headcount: number = 1): number {
     // TODO: revisar se custoReal deve ser multiplicado por headcount ou é valor fixo
+    //console.log(`Calculating cost item total for item ${costItem.descricao}, custoReal ${costItem.custoReal}, headcount ${headcount}`);
     return (costItem.custoReal || 0) * headcount;
   }
 
@@ -104,74 +105,99 @@ export class ProposalCalculatorService {
     regionalBenefits: RegionalLaborBenefit[],
     costItems: CostItem[],
     targetMonth: number,
-    baseSalary: number = 3000, // TODO: parametrizar
   ): CalculatedRow[] {
+    // TODO: Porque estamos tomando 5 requisições nessa função? Investigar
     const headcounts = this.getHeadcountByMonth(allocations, targetMonth);
     const regions = this.getAllRegions(allocations);
-
+    
     const rows: CalculatedRow[] = [];
 
-    // Seção: Encargos
-    laborCharges.forEach(charge => {
-      const regionCosts: Record<string, number> = {};
-      let total = 0;
+    console.log('Labor charges:', laborCharges);
+    console.log('Regional benefits:', regionalBenefits);
+    /* console.log('allocations:', allocations);
+    console.log('Cost items:', costItems);
+    console.log('Headcounts for month', targetMonth, ':', headcounts);
+    console.log('Regions:', regions); */
 
-      regions.forEach(region => {
-        const hc = headcounts[region] || 0;
-        const cost = this.calculateLaborChargeCost(baseSalary, charge.percentual, hc);
-        regionCosts[region] = cost;
-        total += cost;
-      });
+    
+    
+    // Pegando todos os salários
+    const allSalaries = regionalBenefits.filter(b => b.nomeBeneficio === 'Piso Sindicato Fulltime (8h)');
+    //console.log('All salaries (Piso Sindicato):', allSalaries);
+    
 
-      rows.push({
-        category: 'Encargos',
-        description: charge.nomeEncargo,
-        regions: regionCosts,
-        total,
-      });
-    });
+    // Para cada região
+    //regions.forEach(region => {
+      //  const hc = headcounts[region] || 0;
+        //const baseSalary = allSalaries.find(s => s.regiao === region)?.valor || 0;
 
-    // Seção: Benefícios
-    regionalBenefits.forEach(benefit => {
-      const regionCosts: Record<string, number> = {};
-      let total = 0;
+        // Seção: Encargos
+        laborCharges.forEach(charge => {
+          const regionCosts: Record<string, number> = {};
+          let total = 0;
 
-      regions.forEach(region => {
-        if (region === benefit.region) {
-          const hc = headcounts[region] || 0;
-          const cost = this.calculateRegionalBenefitCost(benefit, baseSalary, hc);
-          regionCosts[region] = cost;
-          total += cost;
-        }
-      });
+          regions.forEach(region => {
+            const baseSalary = allSalaries.find(s => s.regiao === region)?.valor || 0;
+            const cost = this.calculateLaborChargeCost(baseSalary, charge.percentual);
+            regionCosts[region] = cost;
+            total += cost;
+          });
 
-      if (total > 0) {
-        rows.push({
-          category: 'Benefícios',
-          description: benefit.nomeBeneficio,
-          regions: regionCosts,
-          total,
+          rows.push({
+            category: 'Encargos',
+            description: charge.nomeEncargo,
+            regions: regionCosts,
+            total,
+          });
         });
-      }
-    });
 
-    // Seção: Itens de Custo
-    costItems.forEach(item => {
-      const regionCosts: Record<string, number> = {};
-      const cost = this.calculateCostItemTotal(item, 1); // TODO: revisar se deve usar headcount
+        // Seção: Benefícios
+        regionalBenefits.forEach(benefit => {
+          const regionCosts: Record<string, number> = {};
+          let total = 0;
 
-      regions.forEach(region => {
-        regionCosts[region] = cost / (regions.length || 1); // Distribute across regions
+          regions.forEach(region => {
+            if (region === benefit.regiao) {
+              const baseSalary = allSalaries.find(s => s.regiao === region)?.valor || 0;
+              const cost = this.calculateRegionalBenefitCost(benefit, baseSalary);
+              regionCosts[region] = cost;
+              total += cost;
+            }
+          });
+
+          if (total > 0) {
+            rows.push({
+              category: 'Benefícios',
+              description: benefit.nomeBeneficio,
+              regions: regionCosts,
+              total,
+            });
+          }
+        });
+
+        // Seção: Itens de Custo
+        costItems.forEach(item => {
+          const regionCosts: Record<string, number> = {};
+          let total = 0;
+
+          regions.forEach(region => {
+            const hc = headcounts[region] || 0;
+            const cost = this.calculateCostItemTotal(item, hc);
+            regionCosts[region] = cost / (regions.length || 1); // Distribute across regions
+            total += cost;
+          });
+
+          //if (total > 0) {
+            rows.push({
+              category: 'Suporte ao Projeto',
+              description: item.descricao,
+              regions: regionCosts,
+              total: total,
+            });
+          //}
       });
-
-      rows.push({
-        category: 'Suporte ao Projeto',
-        description: item.descricao,
-        regions: regionCosts,
-        total: cost,
-      });
-    });
-
+    //});
+    //console.log('Calculated rows:', rows);
     return rows;
   }
 }

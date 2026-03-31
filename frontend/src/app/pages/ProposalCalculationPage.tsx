@@ -138,7 +138,7 @@ export default function ProposalCalculationPage() {
   const isValidMonth = selectedMonth >= 1 && selectedMonth <= totalMonths;
 
   return (
-    <Container maxWidth="lg" sx={{ py: 4 }}>
+    <Container maxWidth="false" sx={{ py: 4 }}>
       <Stack spacing={3}>
         {/* Header com Informações da Proposta */}
         <ProposalHeader proposal={proposal} />
@@ -166,16 +166,15 @@ export default function ProposalCalculationPage() {
           <Typography variant="h6" sx={{ fontWeight: 700, mb: 2 }}>
             Detalhamento de Custos - Mês {selectedMonth} de {totalMonths}
           </Typography>
-          <ProposalCalculationTable
-            matrix={ProposalCalculatorService.buildCalculationMatrix(
-              allocations || [],
-              laborCharges,
-              regionalBenefits,
-              costItems || [],
-              selectedMonth,
-              3000 // TODO: extract baseSalary from parameters/regionalBenefits 'Peso Salarial'
-            )}
-          /> 
+            <ProposalCalculationTable
+              matrix={ProposalCalculatorService.buildCalculationMatrix(
+                allocations || [],
+                laborCharges,
+                regionalBenefits,
+                costItems || [],
+                selectedMonth
+              )}
+            />
         </Paper>
 
         {/* P&L Summary */}
